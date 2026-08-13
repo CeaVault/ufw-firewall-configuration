@@ -1,0 +1,38 @@
+#!/bin/bash
+# ============================================================
+# ufw_configuration.sh
+# Basic Firewall Configuration with UFW
+#
+# Applies a small, defensible rule set to a fresh Linux VM:
+#   - Enables UFW
+#   - Allows SSH (22)   -> needed for remote management
+#   - Denies HTTP (80)  -> unencrypted web traffic, not needed on this host
+#   - Allows HTTPS (443) -> encrypted web traffic, safe to permit
+#   - Denies FTP (21)   -> legacy, unencrypted file transfer protocol
+#
+# Run with: sudo bash ufw_configuration.sh
+# ============================================================
+
+set -e  # stop immediately if any command fails
+
+echo "[*] Installing UFW (if not already installed)..."
+apt update -y
+apt install ufw -y
+
+echo "[*] Enabling UFW..."
+ufw --force enable   # --force skips the interactive y/n prompt
+
+echo "[*] Allowing SSH (port 22)..."
+ufw allow ssh
+
+echo "[*] Denying HTTP (port 80)..."
+ufw deny http
+
+echo "[*] Allowing HTTPS (port 443)..."
+ufw allow https
+
+echo "[*] Denying FTP (port 21)..."
+ufw deny 21/tcp
+
+echo "[*] Firewall configuration complete. Current status:"
+ufw status verbose
